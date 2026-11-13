@@ -6,14 +6,13 @@
 //
 
 enum Interest: String, Codable {
-    case movies
-    case engineering
-    case english
-    case basketball
-    case football
-    case baseball
-    case soccer
-    case reading
-    case politics
-    case robotics
+    case movies = "Movies"
+    
+    case engineering = "Engineering"
+    case english = "English"
+    
+    case basketball = "Basketball"
+    case football = "Football"
+    case baseball = "Baseball"
+    case soccer = "Soccer"
 }
