@@ -11,6 +11,7 @@ import SwiftUI
 
 struct SignInView: View {
     @State private var errorMessage = ""
+    
     var body: some View {
         VStack{
             
@@ -44,7 +45,6 @@ struct SignInView: View {
         .background(Color(red: 246/255, green: 245/255, blue: 241/255).ignoresSafeArea())
     }
 }
-
 
 #Preview {
     SignInView()
