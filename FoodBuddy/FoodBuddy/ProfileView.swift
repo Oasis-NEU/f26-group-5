@@ -58,6 +58,23 @@ struct ProfileView: View {
                     
                     Text("Dining with buddies since September 2026")
                         .foregroundStyle(.secondary)
+                    VStack(alignment: .leading){
+                        Text("Interests")
+                            .font(.title2)
+                            .bold()
+                        Text("Tap to add or remove. We use these to pre-fill your requests and match you.")
+                        
+                            .foregroundStyle(.secondary)
+                        Text("Matching preferences")
+                            .font(.title2)
+                            .bold()
+                        Text("Pre-selested whenever you send a request. You can still change them each time.")
+                            .foregroundStyle(.secondary)
+                        Text("Account settings")
+                            .font(.title2)
+                            .bold()
+                    }
+                    .padding()
                 }
             }
         }

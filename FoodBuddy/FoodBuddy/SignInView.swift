@@ -11,7 +11,9 @@ import SwiftUI
 
 struct SignInView: View {
     @State private var errorMessage = ""
-    
+    @Binding var email:String
+    @Binding var password:String
+    let brandRed = Color(red: 200/255, green: 6/255, blue: 46/255)
     var body: some View {
         VStack{
             
@@ -27,25 +29,48 @@ struct SignInView: View {
                     .foregroundStyle(.red)
                     .multilineTextAlignment(.center)
             }
+            
+            TextField("Enter email", text: $email )
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.gray.opacity(0.2))
+                .foregroundStyle(.black)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            
+            TextField("Enter password", text: $password)
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.gray.opacity(0.2))
+                .foregroundStyle(.black)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            
             Button{
                 print("tapped")
             } label:{
-                Text("Sign in with Google")
+                Text("Sign in")
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color.blue)
+                    .background(brandRed)
                     .foregroundStyle(.white)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
             }
             Text("Northeastern Students Only")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
+            Button{
+                print("new")
+            } label:{
+                Text("Sign up")
+                    .foregroundStyle(.secondary)
+                    .foregroundStyle(brandRed)
+            }
         }
+        
         .padding()
         .background(Color(red: 246/255, green: 245/255, blue: 241/255).ignoresSafeArea())
     }
 }
 
 #Preview {
-    SignInView()
+    SignInView(email: .constant(""), password: .constant(""))
 }

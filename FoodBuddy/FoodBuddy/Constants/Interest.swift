@@ -6,7 +6,7 @@
 //
 import Supabase
 
-enum Interest: String, Codable, PostgrestFilterValue {
+enum Interest: String, Codable, PostgrestFilterValue, CaseIterable {
     case movies = "Movies"
     
     case engineering = "Engineering"
@@ -16,4 +16,5 @@ enum Interest: String, Codable, PostgrestFilterValue {
     case football = "Football"
     case baseball = "Baseball"
     case soccer = "Soccer"
+    
 }
