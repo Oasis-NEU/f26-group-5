@@ -1,9 +1,4 @@
-//  ChatView.swift
-//  FoodBuddy – Messaging (starter)
-//
-//  A chat screen with tap-to-send quick replies instead of a keyboard.
-//  Messages live in memory for now. Later, swap `send(_:)` for a
-//  Supabase insert and load `messages` from the database.
+//chat view
 
 import SwiftUI
 
