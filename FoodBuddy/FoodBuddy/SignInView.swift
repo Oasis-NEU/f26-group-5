@@ -88,6 +88,7 @@ struct SignInView: View {
                     do {
                         try await auth.signUp(email: email, password: password)
                         infoMessage = "Check your Northeastern inbox to confirm your email, then sign in."
+                        showCodeField = true
                     } catch {
                         errorMessage = error.localizedDescription
                     }
@@ -108,6 +109,7 @@ struct SignInView: View {
                 
                 Button {
                     Task {
+                        infoMessage = ""
                         errorMessage = ""
                         do {
                             try await auth.verifyCode(email: email, code: code)
