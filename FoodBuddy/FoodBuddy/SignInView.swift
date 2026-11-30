@@ -14,6 +14,7 @@ struct SignInView: View {
     @State private var code = ""
     @State private var showCodeField = false
     @State private var errorMessage = ""
+    @State private var infoMessage = ""
     @State private var email = ""
     @State private var password = ""
     @Environment(AuthManager.self) private var auth
@@ -31,6 +32,12 @@ struct SignInView: View {
                 Text(errorMessage)
                     .font(.footnote)
                     .foregroundStyle(.red)
+                    .multilineTextAlignment(.center)
+            }
+            if(!infoMessage.isEmpty){
+                Text(infoMessage)
+                    .font(.footnote)
+                    .foregroundStyle(.green)
                     .multilineTextAlignment(.center)
             }
             
@@ -51,10 +58,11 @@ struct SignInView: View {
             Button{
                 Task{
                     errorMessage = ""
-                    do{
+                    infoMessage = ""
+                    do {
                         try await auth.signIn(email: email, password: password)
-                    }catch{
-                        errorMessage = "Wrong email or password"
+                    } catch {
+                        errorMessage = error.localizedDescription
                     }
                 }
             } label:{
@@ -71,17 +79,17 @@ struct SignInView: View {
             Button{
                 Task{
                     errorMessage = ""
+                    infoMessage = ""
                     if !email.hasSuffix("@northeastern.edu"){
                         errorMessage = "Use Northeastern email only"
                         return
                     }
                     
-                    do{
+                    do {
                         try await auth.signUp(email: email, password: password)
-                        showCodeField = true
-                        
-                    }catch{
-                        errorMessage = "Couldn't sign up. Try again. "
+                        infoMessage = "Check your Northeastern inbox to confirm your email, then sign in."
+                    } catch {
+                        errorMessage = error.localizedDescription
                     }
                 }
             } label:{
@@ -121,7 +129,6 @@ struct SignInView: View {
         .background(Color(red: 246/255, green: 245/255, blue: 241/255).ignoresSafeArea())
     }
 }
-
 
 #Preview {
     SignInView()

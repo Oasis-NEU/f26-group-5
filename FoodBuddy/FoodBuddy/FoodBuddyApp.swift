@@ -26,9 +26,21 @@ struct FoodBuddyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            SignInView()
-                .environment(auth)
-             
+            Group {
+                switch auth.state {
+                case .loading:
+                    ProgressView()
+                case .signedOut:
+                    SignInView()
+                case .needsProfile:
+                    Text("Profile")
+                case .signedIn:
+                    Text("Home")
+                case .failed(let message):
+                    Text(message)
+                }
+            }
+            .environment(auth)
         }
     }
 }

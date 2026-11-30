@@ -91,7 +91,7 @@ final class AuthManager {
         try await client.auth.signOut()
     }
 
-    func createProfile(name: String, year: Int, gender: String, interests: [Interest]) async throws {
+    func createProfile(name: String, year: Int, gender: String, diningHall: DiningLocation, mealTime: String, hasMealPlan: Bool, interests: [Interest]) async throws {
         let authUser = try await client.auth.session.user
 
         let profile = User(
@@ -100,6 +100,9 @@ final class AuthManager {
             email: authUser.email ?? "",
             year: year,
             gender: gender,
+            diningHall: diningHall,
+            mealTime: mealTime,
+            hasMealPlan: hasMealPlan,
             interests: interests
         )
 
