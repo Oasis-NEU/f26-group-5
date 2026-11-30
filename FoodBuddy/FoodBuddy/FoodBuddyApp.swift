@@ -13,6 +13,7 @@ import Supabase
 struct FoodBuddyApp: App {
     let supabase: SupabaseClient
     @State private var auth: AuthManager
+   
 
     init() {
         let client = SupabaseClient(
@@ -27,6 +28,7 @@ struct FoodBuddyApp: App {
         WindowGroup {
             SignInView()
                 .environment(auth)
+             
         }
     }
 }
