@@ -11,6 +11,8 @@ import SwiftUI
 import Supabase
 
 struct SignInView: View {
+    @State private var code = ""
+    @State private var showCodeField = false
     @State private var errorMessage = ""
     @State private var infoMessage = ""
     @State private var email = ""
@@ -94,10 +96,35 @@ struct SignInView: View {
                 Text("Sign up")
                     .foregroundStyle(.secondary)
                     .foregroundStyle(brandRed)
-                    
+                
+            }
+            if showCodeField {
+                TextField("Enter 6-digit code", text: $code)
+                    .padding()
+                    .background(Color.gray.opacity(0.2))
+                    .foregroundStyle(.black)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .keyboardType(.numberPad)
+                
+                Button {
+                    Task {
+                        errorMessage = ""
+                        do {
+                            try await auth.verifyCode(email: email, code: code)
+                        } catch {
+                            errorMessage = "Wrong code"
+                        }
+                    }
+                } label: {
+                    Text("Verify")
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(brandRed)
+                        .foregroundStyle(.white)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                }
             }
         }
-        
         .padding()
         .background(Color(red: 246/255, green: 245/255, blue: 241/255).ignoresSafeArea())
     }
@@ -112,3 +139,4 @@ struct SignInView: View {
                                  )
                      )
 }
+

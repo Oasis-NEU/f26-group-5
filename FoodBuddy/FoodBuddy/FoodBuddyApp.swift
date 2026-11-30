@@ -13,6 +13,7 @@ import Supabase
 struct FoodBuddyApp: App {
     let supabase: SupabaseClient
     @State private var auth: AuthManager
+   
 
     init() {
         let client = SupabaseClient(

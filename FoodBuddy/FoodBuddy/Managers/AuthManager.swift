@@ -83,6 +83,9 @@ final class AuthManager {
     func signUp(email: String, password: String) async throws {
         try await client.auth.signUp(email: email, password: password)
     }
+    func verifyCode(email: String, code: String) async throws {
+        try await client.auth.verifyOTP(email: email, token: code, type: .signup)
+    }
 
     func signOut() async throws {
         try await client.auth.signOut()
