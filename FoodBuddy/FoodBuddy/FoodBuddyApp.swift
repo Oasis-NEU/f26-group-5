@@ -33,7 +33,7 @@ struct FoodBuddyApp: App {
                 case .signedOut:
                     SignInView()
                 case .needsProfile:
-                    Text("Profile")
+                    ProfileSetupView()
                 case .signedIn:
                     Text("Home")
                 case .failed(let message):
