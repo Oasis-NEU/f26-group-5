@@ -13,5 +13,17 @@ struct User: Codable, Identifiable, Hashable {
     var email: String
     var year: Int
     var gender: String
+    
+    // MARK: Preferences
+    var diningHall: DiningLocation
+    var mealTime: String
+    var hasMealPlan: Bool
     var interests: [Interest]
+    
+    enum CodingKeys: String, CodingKey {
+        case id, name, email, year, gender, interests
+        case diningHall = "dining_hall"
+        case mealTime = "meal_time"
+        case hasMealPlan = "has_meal_plan"
+    }
 }
