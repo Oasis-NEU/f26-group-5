@@ -8,11 +8,13 @@
 //
 
 import SwiftUI
+import Supabase
 
 struct SignInView: View {
     @State private var errorMessage = ""
-    @Binding var email:String
-    @Binding var password:String
+    @State private var email = ""
+    @State private var password = ""
+    @Environment(AuthManager.self) private var auth
     let brandRed = Color(red: 200/255, green: 6/255, blue: 46/255)
     var body: some View {
         VStack{
@@ -37,7 +39,7 @@ struct SignInView: View {
                 .foregroundStyle(.black)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             
-            TextField("Enter password", text: $password)
+            SecureField("Enter password", text: $password)
                 .frame(maxWidth: .infinity)
                 .padding()
                 .background(Color.gray.opacity(0.2))
@@ -45,7 +47,14 @@ struct SignInView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             
             Button{
-                print("tapped")
+                Task{
+                    errorMessage = ""
+                    do{
+                        try await auth.signIn(email: email, password: password)
+                    }catch{
+                        errorMessage = "Wrong email or password"
+                    }
+                }
             } label:{
                 Text("Sign in")
                     .frame(maxWidth: .infinity)
@@ -58,11 +67,24 @@ struct SignInView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             Button{
-                print("new")
+                Task{
+                    errorMessage = ""
+                    if !email.hasSuffix("@northeastern.edu"){
+                        errorMessage = "Use Northeastern email only"
+                        return
+                    }
+                    
+                    do{
+                        try await auth.signUp(email: email, password: password)
+                    }catch{
+                        errorMessage = "Couldn't sign up. Try again. "
+                    }
+                }
             } label:{
                 Text("Sign up")
                     .foregroundStyle(.secondary)
                     .foregroundStyle(brandRed)
+                    
             }
         }
         
@@ -72,5 +94,11 @@ struct SignInView: View {
 }
 
 #Preview {
-    SignInView(email: .constant(""), password: .constant(""))
+    SignInView()
+        .environment(AuthManager(client: SupabaseClient(
+                    supabaseURL: URL(string: "https://qsdbxsyhzuguzuroqndy.supabase.co")!,
+                    supabaseKey: "sb_publishable_jLRZ5xEia6HOdaHvaPUSHA_uAVVlYP1"
+    )
+                                 )
+                     )
 }
