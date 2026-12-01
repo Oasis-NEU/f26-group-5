@@ -1,11 +1,6 @@
-//
-//  Location.swift
-//  FoodBuddy
-//
-//  Created by James . on 10/18/26.
-//
+import Supabase
 
-enum DiningLocation: String, Codable, CaseIterable {
+enum DiningLocation: String, Codable, PostgrestFilterValue, CaseIterable {
     case stetson_east = "Stetson East"
     case international_village = "International Village"
     case belvidere = "Belvidere"

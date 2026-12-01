@@ -1,20 +1,14 @@
-//
-//  Majors.swift
-//  FoodBuddy
-//
-//  Created by James . on 11/30/26.
-//
 import SwiftUI
 import Foundation
 import Supabase
 
-enum Major: String, Codable, CaseIterable, PostgrestFilterValue {
-    // Khoury College of Computer Sciences
+enum Major: String, Codable, PostgrestFilterValue, CaseIterable {
+    // MARK: - Khoury College of Computer Sciences
     case computerScience = "Computer Science"
     case cybersecurity = "Cybersecurity"
     case dataScience = "Data Science"
 
-    // College of Engineering
+    // MARK: - College of Engineering
     case bioengineering = "Bioengineering"
     case chemicalEngineering = "Chemical Engineering"
     case civilEngineering = "Civil Engineering"
@@ -24,7 +18,7 @@ enum Major: String, Codable, CaseIterable, PostgrestFilterValue {
     case industrialEngineering = "Industrial Engineering"
     case mechanicalEngineering = "Mechanical Engineering"
 
-    // College of Science
+    // MARK: - College of Science
     case appliedPhysics = "Applied Physics"
     case behavioralNeuroscience = "Behavioral Neuroscience"
     case biochemistry = "Biochemistry"
@@ -38,7 +32,7 @@ enum Major: String, Codable, CaseIterable, PostgrestFilterValue {
     case physics = "Physics"
     case psychology = "Psychology"
 
-    // Bouvé College of Health Sciences
+    // MARK: - Bouvé College of Health Sciences
     case exerciseScience = "Exercise Science"
     case healthScience = "Health Science"
     case nursing = "Nursing"
@@ -48,11 +42,11 @@ enum Major: String, Codable, CaseIterable, PostgrestFilterValue {
     case publicHealth = "Public Health"
     case speechLanguagePathologyAndAudiology = "Speech-Language Pathology and Audiology"
 
-    // D'Amore-McKim School of Business
+    // MARK: - D'Amore-McKim School of Business
     case businessAdministration = "Business Administration"
     case internationalBusiness = "International Business"
 
-    // College of Arts, Media and Design
+    // MARK: - College of Arts, Media and Design
     case architecture = "Architecture"
     case communicationStudies = "Communication Studies"
     case design = "Design"
@@ -64,7 +58,7 @@ enum Major: String, Codable, CaseIterable, PostgrestFilterValue {
     case music = "Music"
     case theatre = "Theatre"
 
-    // College of Social Sciences and Humanities
+    // MARK: - College of Social Sciences and Humanities
     case africanaStudies = "Africana Studies"
     case americanSignLanguage = "American Sign Language"
     case anthropology = "Anthropology"
@@ -82,6 +76,6 @@ enum Major: String, Codable, CaseIterable, PostgrestFilterValue {
     case sociology = "Sociology"
     case spanish = "Spanish"
 
-    // Other
+    // MARK: - Other
     case undeclared = "Undeclared"
 }

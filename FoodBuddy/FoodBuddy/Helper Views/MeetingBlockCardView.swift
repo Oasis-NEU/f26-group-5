@@ -1,9 +1,3 @@
-//
-//  MeetingBlockCardView.swift
-//  FoodBuddy
-//
-//  Created by James . on 11/13/26.
-//
 import SwiftUI
 import Foundation
 import Supabase

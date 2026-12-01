@@ -1,10 +1,3 @@
-//
-//  profileView.swift
-//  FoodBuddy
-//
-//  Created by Chloe Mccarrick on 11/13/26.
-//
-
 import SwiftUI
 import Supabase
 

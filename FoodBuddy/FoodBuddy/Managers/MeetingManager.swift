@@ -1,9 +1,3 @@
-//
-//  EventManager.swift
-//  FoodBuddy
-//
-//  Created by James . on 11/6/26.
-//
 import Foundation
 import Observation
 import Supabase

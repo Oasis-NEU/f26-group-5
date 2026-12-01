@@ -1,9 +1,3 @@
-//
-//  User.swift
-//  FoodBuddy
-//
-//  Created by James . on 10/13/26.
-//
 import Foundation
 
 struct User: Codable, Identifiable, Hashable {
