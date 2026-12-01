@@ -6,7 +6,8 @@ import Supabase
 struct FoodBuddyApp: App {
     let supabase: SupabaseClient
     @State private var auth: AuthManager
-    @State private var meetings: MeetingManager
+    @State private var meetingManager: MeetingManager
+    @State private var matchingManager: MatchingManager
 
     init() {
         let client = SupabaseClient(
@@ -15,7 +16,8 @@ struct FoodBuddyApp: App {
         )
         self.supabase = client
         _auth = State(initialValue: AuthManager(client: client))
-        _meetings = State(initialValue: MeetingManager(client: client))
+        _meetingManager = State(initialValue: MeetingManager(client: client))
+        _matchingManager = State(initialValue: MatchingManager(client: client))
     }
 
     var body: some Scene {
@@ -29,12 +31,14 @@ struct FoodBuddyApp: App {
                 case .needsProfile:
                     ProfileSetupView()
                 case .signedIn:
-                    HomeView(manager: meetings)
+                    HomeView(manager: meetingManager)
                 case .failed(let message):
                     Text(message)
                 }
             }
             .environment(auth)
+            .environment(meetingManager)
+            .environment(matchingManager)
         }
     }
 }
