@@ -104,4 +104,14 @@ final class AuthManager {
         try await client.from("users").insert(profile).execute()
         state = .signedIn(profile)
     }
+    
+    func updateProfile(_ updated: User) async throws {
+        try await client
+            .from("users")
+            .update(updated)
+            .eq("id", value: updated.id)
+            .execute()
+
+        state = .signedIn(updated)
+    }
 }
