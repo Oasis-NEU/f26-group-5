@@ -3,6 +3,8 @@ import Foundation
 
 struct HomeView: View {
     var manager: MeetingManager
+    @Environment(AuthManager.self) private var auth
+    let brandRed = Color(red: 200/255, green: 6/255, blue: 46/255)
     
     var body: some View {
         ScrollView {
@@ -15,7 +17,14 @@ struct HomeView: View {
     // MARK: View Components
     
     var greeting: some View {
-        Text("Good Morning, \n ") // name here somehow
+        VStack{
+            Text("Good Morning,")
+                .font(.title2)
+                .bold()
+            Text(auth.currentUser?.name ?? "")
+                .font(.title2)
+                .bold() // name here somehow
+        }
     }
     
     var todaysPlans: some View {
