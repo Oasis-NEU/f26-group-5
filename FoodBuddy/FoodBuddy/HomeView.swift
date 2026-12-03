@@ -13,7 +13,7 @@ struct HomeView: View {
         NavigationStack {
             ScrollView {
                 greeting
-                todaysPlans
+                myPlans
                 availableToday
             }.safeAreaInset(edge: .bottom) {
                 Button {
@@ -54,7 +54,7 @@ struct HomeView: View {
         }
     }
     
-    var todaysPlans: some View {
+    var myPlans: some View {
         ForEach(getMyMeetings(), id: \.self) { meeting in
             MeetingHorizontalCardView(meeting: meeting)
         }

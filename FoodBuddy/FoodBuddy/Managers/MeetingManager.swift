@@ -29,7 +29,7 @@ final class MeetingManager {
 
         let created: Meeting = try await client
             .from("meetings")
-            .select("id, date, location, users(*)")
+            .select("id, date, location, users!meeting_participants(*)")
             .eq("id", value: meetingID)
             .single()
             .execute()
@@ -42,7 +42,7 @@ final class MeetingManager {
     func loadMeetings(includePast: Bool = false) async throws {
         var query = client
             .from("meetings")
-            .select("id, date, location, users(*)")
+            .select("id, date, location, users!meeting_participants(*)")
 
         if !includePast {
             query = query.gte("date", value: Date().ISO8601Format()) // include all meetings before now
@@ -81,7 +81,7 @@ final class MeetingManager {
     private func refresh(_ meetingID: UUID) async throws { // to be run after registering or unregistering to update the list
         let updated: Meeting = try await client
             .from("meetings")
-            .select("id, date, location, users(*)")
+            .select("id, date, location, users!meeting_participants(*)")
             .eq("id", value: meetingID)
             .single() // must be exactly one row
             .execute()

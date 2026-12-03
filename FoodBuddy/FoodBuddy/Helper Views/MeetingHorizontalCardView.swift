@@ -12,7 +12,7 @@ struct MeetingHorizontalCardView: View {
                     Text(meeting.date, style: .time)
                     Text("● \(meeting.location.rawValue)")
                 }
-                Text("\(meeting.mealType) with \(meeting.users.count) others")
+                Text("\(meeting.mealType) with \(meeting.users.count-1) others")
             }
         }
     }
