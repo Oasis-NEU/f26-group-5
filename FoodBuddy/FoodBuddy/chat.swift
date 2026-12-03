@@ -1,5 +1,3 @@
-//chat view
-
 import SwiftUI
 
 // One chat message.
@@ -10,118 +8,143 @@ struct Message: Identifiable {
 }
 
 // The fixed list of things a person can say.
-enum QuickReply: String, CaseIterable, Identifiable {
-    case onMyWay   = "On my way! 🚶"
-    case here      = "I’m here"
-    case late      = "Running 5 min late"
-    case where_    = "Where are you sitting?"
-    case sounds    = "Sounds good 👍"
-    case cantMake  = "Can’t make it, sorry"
-
-    var id: String { rawValue }
+enum QuickReply: String, CaseIterable {
+    case onMyWay  = "On my way! 🚶"
+    case here     = "I’m here"
+    case late     = "Running 5 min late"
+    case sitting  = "Where are you sitting?"
+    case sounds   = "Sounds good 👍"
+    case cantMake = "Can’t make it, sorry"
 }
 
 struct ChatView: View {
-    let hall: String
+    let brandRed = Color(red: 200/255, green: 6/255, blue: 46/255)
+
+    let buddyName: String
+    let diningHall: DiningLocation
     let meetingSpot: String
 
-    // Sample messages so the preview isn't empty.
-    @State private var messages: [Message] = [
-        Message(text: "Hey! See you at the meeting spot.", isMine: false)
-    ]
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var messages: [Message] = []
 
     var body: some View {
         VStack(spacing: 0) {
-            // Plan card
-            VStack(alignment: .leading, spacing: 2) {
-                Text(hall).font(.headline)
-                Text("Meeting spot: \(meetingSpot)")
+            header
+            planCard
+            messageList
+            Divider()
+            quickReplies
+        }
+        .navigationBarBackButtonHidden(true)
+    }
+
+    var header: some View {
+        ZStack {
+            Text(buddyName)
+                .font(.title2)
+                .bold()
+                .frame(maxWidth: .infinity)
+            HStack {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .foregroundStyle(Color.primary)
+                        .font(.title3)
+                        .padding()
+                }
+                Spacer()
+            }
+        }
+        .padding(.vertical, 10)
+        .background(Color.gray.opacity(0.1).ignoresSafeArea(edges: .top))
+    }
+
+    var planCard: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "mappin.and.ellipse")
+                .font(.title3)
+                .foregroundStyle(brandRed)
+            VStack(alignment: .leading) {
+                Text(diningHall.rawValue)
+                    .bold()
+                Text("Meet at \(meetingSpot)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-            .background(Color(.secondarySystemBackground))
+            Spacer()
+        }
+        .padding()
+        .background(brandRed.opacity(0.08))
+    }
 
-            // Message list
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 8) {
-                        ForEach(messages) { msg in
-                            bubble(for: msg).id(msg.id)
-                        }
+    var messageList: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 8) {
+                    if messages.isEmpty {
+                        Text("Tap a reply below to say hi")
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 40)
                     }
-                    .padding()
+                    ForEach(messages) { message in
+                        bubble(message)
+                            .id(message.id)
+                    }
                 }
-                .onChange(of: messages.count) {
-                    if let last = messages.last {
-                        withAnimation { proxy.scrollTo(last.id, anchor: .bottom) }
+                .padding()
+            }
+            .onChange(of: messages.count) {
+                if let last = messages.last {
+                    withAnimation {
+                        proxy.scrollTo(last.id, anchor: .bottom)
                     }
                 }
             }
-
-            // Quick replies (wraps onto two rows)
-            FlowRow(spacing: 8) {
-                ForEach(QuickReply.allCases) { reply in
-                    Button(reply.rawValue) { send(reply) }
-                        .buttonStyle(.bordered)
-                        .tint(.red)
-                }
-            }
-            .padding()
         }
     }
 
-    private func bubble(for msg: Message) -> some View {
+    func bubble(_ message: Message) -> some View {
         HStack {
-            if msg.isMine { Spacer(minLength: 40) }
-            Text(msg.text)
+            if message.isMine { Spacer(minLength: 40) }
+            Text(message.text)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
-                .background(msg.isMine ? Color.red : Color(.secondarySystemBackground))
-                .foregroundStyle(msg.isMine ? .white : .primary)
+                .background(message.isMine ? brandRed : Color.gray.opacity(0.2))
+                .foregroundStyle(message.isMine ? .white : .primary)
                 .clipShape(RoundedRectangle(cornerRadius: 18))
-            if !msg.isMine { Spacer(minLength: 40) }
+            if !message.isMine { Spacer(minLength: 40) }
         }
     }
 
-    private func send(_ reply: QuickReply) {
-        messages.append(Message(text: reply.rawValue, isMine: true))
-    }
-}
-
-// Lays buttons out left to right and wraps to a new row when full.
-struct FlowRow: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxWidth = proposal.width ?? .infinity
-        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x + size.width > maxWidth, x > 0 {
-                x = 0; y += rowHeight + spacing; rowHeight = 0
+    var quickReplies: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150))], alignment: .leading) {
+            ForEach(QuickReply.allCases, id: \.self) { reply in
+                Button {
+                    messages.append(Message(text: reply.rawValue, isMine: true))
+                } label: {
+                    Text(reply.rawValue)
+                        .font(.subheadline)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity)
+                        .background(Color.gray.opacity(0.2))
+                        .foregroundStyle(.primary)
+                        .clipShape(Capsule())
+                }
             }
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
         }
-        return CGSize(width: maxWidth, height: y + rowHeight)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
-        for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
-            if x + size.width > bounds.maxX, x > bounds.minX {
-                x = bounds.minX; y += rowHeight + spacing; rowHeight = 0
-            }
-            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
-        }
+        .padding()
     }
 }
 
 #Preview {
-    ChatView(hall: "Stetson East", meetingSpot: "tables by the front windows")
+    NavigationStack {
+        ChatView(
+            buddyName: "Rohan",
+            diningHall: .stetson_east,
+            meetingSpot: "stetson dining hall"
+        )
+    }
 }
