@@ -17,6 +17,7 @@ struct MeetingCreatorView: View {
     @State private var diningHall: DiningLocation = .stetson_east
     @State private var mealTime = "Dinner"
     @State private var time = "6:30 pm"
+    @State private var pendingMeeting: Meeting? // a meeting that was saved but whose invites havent gone out yet
 
     let mealTimes = ["Breakfast", "Lunch", "Dinner"]
 
@@ -70,12 +71,27 @@ struct MeetingCreatorView: View {
         guard let me = auth.currentUser else { return }
 
         isSending = true
+        errorMessage = nil // clear any old error before retrying
         defer { isSending = false }
 
         do {
-            let meeting = try await meetingManager.createMeeting(date: date, location: diningHall)
             let matches = try await matchingManager.findMatches(for: me)
+            guard !matches.isEmpty else {
+                errorMessage = "No buddies found"
+                return
+            }
+
+            let meeting: Meeting
+            if let pendingMeeting {
+                meeting = pendingMeeting // try to reuse the pending meeting
+            } else {
+                meeting = try await meetingManager.createMeeting(date: date, location: diningHall)
+                pendingMeeting = meeting
+            }
+
             try await matchingManager.sendInvites(for: meeting, to: matches)
+
+            pendingMeeting = nil
             dismiss() // go back once everything is sent
         } catch {
             errorMessage = error.localizedDescription
