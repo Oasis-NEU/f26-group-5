@@ -1,9 +1,3 @@
-//
-//  HomeView.swift
-//  FoodBuddy
-//
-//  Created by James . on 11/12/26.
-//
 import SwiftUI
 import Foundation
 

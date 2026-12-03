@@ -8,6 +8,7 @@ struct ProfileSetupView: View {
     @State private var name = ""
     @State private var year = 1
     @State private var gender = "Prefer not to say"
+    @State private var major: Major = .english
     @State private var diningHall: DiningLocation = .stetson_east
     @State private var mealTime = "Dinner"
     @State private var hasMealPlan = true
@@ -30,6 +31,12 @@ struct ProfileSetupView: View {
             Picker("Gender", selection: $gender) {
                 ForEach(genders, id: \.self) { g in
                     Text(g).tag(g)
+                }
+            }
+            
+            Picker("Major", selection: $major) {
+                ForEach(Major.allCases, id: \.self) { major in
+                    Text(major.rawValue).tag(major)
                 }
             }
 
@@ -82,6 +89,7 @@ struct ProfileSetupView: View {
                 name: name,
                 year: year,
                 gender: gender,
+                major: major,
                 diningHall: diningHall,
                 mealTime: mealTime,
                 hasMealPlan: hasMealPlan,

@@ -1,9 +1,3 @@
-//
-//  User.swift
-//  FoodBuddy
-//
-//  Created by James . on 10/13/26.
-//
 import Foundation
 
 struct User: Codable, Identifiable, Hashable {
@@ -13,6 +7,7 @@ struct User: Codable, Identifiable, Hashable {
     var email: String
     var year: Int
     var gender: String
+    var major: Major
     
     // MARK: Preferences
     var diningHall: DiningLocation
@@ -21,7 +16,7 @@ struct User: Codable, Identifiable, Hashable {
     var interests: [Interest]
     
     enum CodingKeys: String, CodingKey {
-        case id, name, email, year, gender, interests
+        case id, name, email, year, gender, major, interests
         case diningHall = "dining_hall"
         case mealTime = "meal_time"
         case hasMealPlan = "has_meal_plan"

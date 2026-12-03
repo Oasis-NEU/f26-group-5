@@ -1,9 +1,3 @@
-//
-//  EventManager.swift
-//  FoodBuddy
-//
-//  Created by James . on 11/6/26.
-//
 import Foundation
 import Observation
 import Supabase
@@ -17,6 +11,32 @@ final class MeetingManager {
 
     init(client: SupabaseClient) {
         self.client = client
+    }
+    
+    func createMeeting(date: Date, location: DiningLocation) async throws -> Meeting {
+        let userID = try await client.auth.session.user.id
+        let meetingID = UUID()
+
+        try await client
+            .from("meetings")
+            .insert(NewMeetingRow(id: meetingID, date: date, location: location))
+            .execute()
+
+        try await client
+            .from("meeting_participants")
+            .insert(ParticipantRow(meeting_id: meetingID, user_id: userID))
+            .execute()
+
+        let created: Meeting = try await client
+            .from("meetings")
+            .select("id, date, location, users(*)")
+            .eq("id", value: meetingID)
+            .single()
+            .execute()
+            .value
+
+        meetings.append(created)
+        return created
     }
 
     func loadMeetings(includePast: Bool = false) async throws {
@@ -81,4 +101,10 @@ final class MeetingManager {
 private struct ParticipantRow: Encodable {
     let meeting_id: UUID
     let user_id: UUID
+}
+
+private struct NewMeetingRow: Encodable {
+    let id: UUID
+    let date: Date
+    let location: DiningLocation
 }

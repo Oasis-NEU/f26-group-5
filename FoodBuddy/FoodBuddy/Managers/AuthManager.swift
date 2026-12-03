@@ -1,9 +1,3 @@
-//
-//  SupabaseManager.swift
-//  FoodBuddy
-//
-//  Created by James . on 11/6/26.
-//
 import Foundation
 import Observation
 import Supabase
@@ -91,7 +85,7 @@ final class AuthManager {
         try await client.auth.signOut()
     }
 
-    func createProfile(name: String, year: Int, gender: String, diningHall: DiningLocation, mealTime: String, hasMealPlan: Bool, interests: [Interest]) async throws {
+    func createProfile(name: String, year: Int, gender: String, major: Major, diningHall: DiningLocation, mealTime: String, hasMealPlan: Bool, interests: [Interest]) async throws {
         let authUser = try await client.auth.session.user
 
         let profile = User(
@@ -100,6 +94,7 @@ final class AuthManager {
             email: authUser.email ?? "",
             year: year,
             gender: gender,
+            major: major,
             diningHall: diningHall,
             mealTime: mealTime,
             hasMealPlan: hasMealPlan,
@@ -108,5 +103,15 @@ final class AuthManager {
 
         try await client.from("users").insert(profile).execute()
         state = .signedIn(profile)
+    }
+    
+    func updateProfile(_ updated: User) async throws {
+        try await client
+            .from("users")
+            .update(updated)
+            .eq("id", value: updated.id)
+            .execute()
+
+        state = .signedIn(updated)
     }
 }
