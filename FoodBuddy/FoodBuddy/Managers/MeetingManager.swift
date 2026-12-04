@@ -89,6 +89,8 @@ final class MeetingManager {
 
         if let index = meetings.firstIndex(where: { $0.id == meetingID }) {
             meetings[index] = updated
+        } else {
+            meetings.append(updated)
         }
     }
     

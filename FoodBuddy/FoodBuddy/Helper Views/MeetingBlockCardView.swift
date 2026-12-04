@@ -7,14 +7,16 @@ struct MeetingBlockCardView: View {
     var manager: MeetingManager
     
     var body: some View {
-        Text(meeting.mealType)
-        Text(meeting.date, style: .time)
-        if meeting.mostCommonInterest != nil {
-            Text(meeting.mostCommonInterest.rawValue)
-        }
-        Button("Join") {
-            Task {
-                try await manager.register(for: meeting) // TODO: error handling
+        VStack {
+            Text(meeting.mealType)
+            Text(meeting.date, style: .time)
+            if let interest = meeting.mostCommonInterest {
+                Text(interest.rawValue)
+            }
+            Button("Join") {
+                Task {
+                    try await manager.register(for: meeting) // TODO: error handling
+                }
             }
         }
     }

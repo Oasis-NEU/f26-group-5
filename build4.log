@@ -1,0 +1,8 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project FoodBuddy.xcodeproj -scheme FoodBuddy -destination "generic/platform=iOS Simulator" -derivedDataPath ../../dd build CODE_SIGNING_ALLOWED=NO
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+2026-12-04 01:04:26.208 xcodebuild[87532:1377965] Writing error result bundle to /var/folders/7d/rj19db_94_sfqyk07dkb4ds80000gn/T/ResultBundle_2026-04-12_01-04-0026.xcresult
+xcodebuild: error: 'FoodBuddy.xcodeproj' does not exist.

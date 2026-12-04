@@ -1,38 +1,18 @@
-////  BuddyView.swift
-//  FoodBuddy
-//
-//  Created by Rohan Kumar on 12/3/26.
-//
 import SwiftUI
-
-// One request from someone who wants to eat with me.
-struct BuddyRequest: Identifiable, Hashable {
-    let id = UUID()
-    let name: String
-    let type: String
-    let time: String
-    let diningHall: DiningLocation
-    let note: String
-}
+import Supabase
 
 struct BuddiesView: View {
     let brandRed = Color(red: 200/255, green: 6/255, blue: 46/255)
 
-    // Everyone meets at the entrance, no matter the request.
     let meetingSpot = "the entrance"
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(MatchingManager.self) private var matchingManager
+    @Environment(MeetingManager.self) private var meetingManager
 
-    // Sample requests for now. TODO: load these from Supabase.
-    @State private var requests: [BuddyRequest] = [
-        BuddyRequest(name: "Rohan K.", type: "Lunch", time: "Today, 12:30 pm",
-                     diningHall: .stetson_east, note: "You matched!"),
-        BuddyRequest(name: "Chloe J.", type: "Dinner", time: "Today, 5:30 pm",
-                     diningHall: .stetson_east, note: "You matched!")
-    ]
-
-    // When you accept, this opens ChatView so you can talk.
-    @State private var acceptedRequest: BuddyRequest?
+    @State private var acceptedInvite: Invite? // opens the chat when not nil
+    @State private var busyInviteID: UUID?
+    @State private var errorMessage: String?
 
     var body: some View {
         VStack {
@@ -44,27 +24,34 @@ struct BuddiesView: View {
                         .font(.title2)
                         .bold()
 
-                    if requests.isEmpty {
+                    if let errorMessage {
+                        Text(errorMessage)
+                            .foregroundStyle(.red)
+                    }
+
+                    if matchingManager.invites.isEmpty {
                         Text("No requests right now. Come back later :)")
                             .foregroundStyle(.secondary)
                             .padding(.top, 8)
                     }
 
-                    ForEach(requests) { request in
-                        requestCard(request)
+                    ForEach(matchingManager.invites) { invite in
+                        inviteCard(invite)
                     }
                 }
                 .padding()
             }
+            .refreshable { await load() }
         }
         .navigationBarBackButtonHidden(true)
-        .navigationDestination(item: $acceptedRequest) { request in
+        .navigationDestination(item: $acceptedInvite) { invite in
             ChatView(
-                buddyName: request.name,
-                diningHall: request.diningHall,
+                buddyName: invite.sender.name,
+                diningHall: invite.meeting.location,
                 meetingSpot: meetingSpot
             )
         }
+        .task { await load() }
     }
 
     var header: some View {
@@ -89,41 +76,80 @@ struct BuddiesView: View {
         .background(Color.gray.opacity(0.1).ignoresSafeArea(edges: .top))
     }
 
-    func requestCard(_ request: BuddyRequest) -> some View {
+    func inviteCard(_ invite: Invite) -> some View {
         VStack(alignment: .leading) {
-            Text(request.name)
+            Text(invite.sender.name)
                 .font(.headline)
-            Text("\(request.type) at \(request.diningHall.rawValue)")
-            Text(request.time)
+            Text("\(invite.meeting.mealType) at \(invite.meeting.location.rawValue)")
+            Text(invite.meeting.date.formatted(date: .abbreviated, time: .shortened))
                 .foregroundStyle(.secondary)
-            Text(request.note)
+            Text("\(invite.meeting.users.count) going so far")
                 .foregroundStyle(.secondary)
 
             HStack {
                 Button("Decline") {
-                    remove(request)
+                    Task { await decline(invite) }
                 }
                 .buttonStyle(.bordered)
 
                 Button("Accept") {
-                    acceptedRequest = request
-                    remove(request)
+                    Task { await accept(invite) }
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(brandRed)
             }
+            .disabled(busyInviteID == invite.id)
 
             Divider()
         }
     }
 
-    func remove(_ request: BuddyRequest) {
-        requests.removeAll { $0.id == request.id }
+    // MARK: Actions
+
+    func load() async {
+        errorMessage = nil
+        do {
+            try await matchingManager.loadInvites()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func accept(_ invite: Invite) async {
+        busyInviteID = invite.id
+        errorMessage = nil
+        defer { busyInviteID = nil }
+
+        do {
+            try await meetingManager.register(for: invite.meeting)
+            try await matchingManager.deleteInvite(invite)
+            acceptedInvite = invite
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func decline(_ invite: Invite) async {
+        busyInviteID = invite.id
+        errorMessage = nil
+        defer { busyInviteID = nil }
+
+        do {
+            try await matchingManager.deleteInvite(invite)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 }
 
 #Preview {
+    let client = SupabaseClient(
+        supabaseURL: URL(string: "https://qsdbxsyhzuguzuroqndy.supabase.co")!,
+        supabaseKey: "sb_publishable_jLRZ5xEia6HOdaHvaPUSHA_uAVVlYP1"
+    )
     NavigationStack {
         BuddiesView()
     }
+    .environment(MatchingManager(client: client))
+    .environment(MeetingManager(client: client))
 }

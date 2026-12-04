@@ -4,10 +4,13 @@ import Foundation
 struct HomeView: View {
     var manager: MeetingManager
     @Environment(AuthManager.self) private var auth
+    @Environment(MatchingManager.self) private var matchingManager
     let brandRed = Color(red: 200/255, green: 6/255, blue: 46/255)
     
     @State private var showingProfile = false
     @State private var showingCreator = false
+    @State private var showingBuddies = false
+    @State private var selectedMeeting: Meeting? // opens the detail sheet for the given meeting when not nil
     
     var body: some View {
         NavigationStack {
@@ -31,12 +34,28 @@ struct HomeView: View {
                             .font(.title2)
                     }
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showingBuddies = true
+                    } label: {
+                        Image(systemName: "envelope")
+                            .font(.title2)
+                    }
+                }
             }.sheet(isPresented: $showingCreator) {
                 MeetingCreatorView()
             }.sheet(isPresented: $showingProfile) {
                 ProfileView()
+            }
+            .sheet(isPresented: $showingBuddies) {
+                NavigationStack { // the sheet needs its own navstack so accepting an invite can open chatview
+                    BuddiesView()
+                }
+            }.sheet(item: $selectedMeeting) { meeting in
+                MeetingDetailView(meeting: meeting)
             }.task {
                 try? await manager.loadMeetings()
+                try? await matchingManager.loadInvites()
             }
         }
     }
@@ -56,7 +75,11 @@ struct HomeView: View {
     
     var myPlans: some View {
         ForEach(getMyMeetings(), id: \.self) { meeting in
-            MeetingHorizontalCardView(meeting: meeting)
+            Button {
+                selectedMeeting = meeting
+            } label: {
+                MeetingHorizontalCardView(meeting: meeting)
+            }
         }
     }
     
@@ -64,6 +87,8 @@ struct HomeView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             ForEach(getNotMyMeetings(), id: \.self) { meeting in
                 MeetingBlockCardView(meeting: meeting, manager: manager)
+                    .contentShape(Rectangle())
+                    .onTapGesture { selectedMeeting = meeting }
             }
         }
     }
