@@ -10,7 +10,7 @@ struct BuddiesView: View {
     @Environment(MatchingManager.self) private var matchingManager
     @Environment(MeetingManager.self) private var meetingManager
 
-    @State private var acceptedInvite: Invite? // opens the chat when not nil
+//    @State private var acceptedInvite: Invite? // opens the chat when not nil
     @State private var busyInviteID: UUID?
     @State private var errorMessage: String?
 
@@ -44,13 +44,13 @@ struct BuddiesView: View {
             .refreshable { await load() }
         }
         .navigationBarBackButtonHidden(true)
-        .navigationDestination(item: $acceptedInvite) { invite in
-            ChatView(
-                buddyName: invite.sender.name,
-                diningHall: invite.meeting.location,
-                meetingSpot: meetingSpot
-            )
-        }
+//        .navigationDestination(item: $acceptedInvite) { invite in
+//            ChatView(
+//                buddyName: invite.sender.name,
+//                diningHall: invite.meeting.location,
+//                meetingSpot: meetingSpot
+//            )
+//        }
         .task { await load() }
     }
 
@@ -123,7 +123,7 @@ struct BuddiesView: View {
         do {
             try await meetingManager.register(for: invite.meeting)
             try await matchingManager.deleteInvite(invite)
-            acceptedInvite = invite
+            //acceptedInvite = invite
         } catch {
             errorMessage = error.localizedDescription
         }
