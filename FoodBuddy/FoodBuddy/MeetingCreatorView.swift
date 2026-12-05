@@ -32,9 +32,13 @@ struct MeetingCreatorView: View {
             }
 
             Section("Dining hall") {
-                Picker("Dining hall", selection: $diningHall) {
-                    ForEach(DiningLocation.allCases, id: \.self) { hall in
-                        Text(hall.rawValue).tag(hall)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8){
+                        ForEach(DiningLocation.allCases, id: \.self) { hall in
+                            Chip(title: hall.rawValue, isSelected: diningHall == hall) {
+                                diningHall = hall
+                            }
+                        }
                     }
                 }
             }
@@ -98,7 +102,36 @@ struct MeetingCreatorView: View {
         }
     }
 }
+struct Chip: View {
+    let title: String
+    let isSelected: Bool
+    let action: () -> Void
+    let brandRed = Color(red: 200/255, green: 6/255, blue: 46/255)
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.subheadline)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 9)
+                .background(isSelected ? brandRed : Color.white)
+                .foregroundStyle(isSelected ? .white : .primary)
+                .clipShape(Capsule())
+                .overlay(Capsule().stroke(isSelected ? .clear : Color.gray.opacity(0.25), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+}
 
 #Preview {
-    MeetingCreatorView()
+    let client = SupabaseClient(
+        supabaseURL: URL(string: "https://qsdbxsyhzuguzuroqndy.supabase.co")!,
+        supabaseKey: "sb_publishable_jLRZ5xEia6HOdaHvaPUSHA_uAVVlYP1"
+    )
+    NavigationStack {
+        MeetingCreatorView()
+    }
+    .environment(AuthManager(client: client))
+    .environment(MeetingManager(client: client))
+    .environment(MatchingManager(client: client))
 }
